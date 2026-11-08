@@ -1,0 +1,11 @@
+BUILD PULSE RUSH DELUXE APK ONLINE (GitHub Actions)
+
+1. Create/sign in to a GitHub account.
+2. Create a NEW repository. Choose Private if you do not want the source public.
+3. Extract this ZIP. Upload the CONTENTS of the PULSE_RUSH_ANDROID folder to the repository root (so settings.gradle and app/ are at the top level). Include the hidden .github folder and its workflow file.
+4. Open the repository's Actions tab. If asked, enable GitHub Actions.
+5. Select "Build PULSE RUSH DELUXE APK" on the left, then click "Run workflow". (A push to main also starts a build.)
+6. Wait for the run to finish successfully. Open the completed run and download the artifact named "PULSE-RUSH-DELUXE-debug-APK".
+7. Extract the downloaded artifact. It contains app-debug.apk. Transfer it to your Android phone and install it. Android may ask you to allow installation from that file app/browser; only install APKs you built and trust.
+
+This workflow creates a DEBUG APK for testing, not a signed release for Google Play. Do not upload the debug APK to Google Play. For Play Store, build a signed Android App Bundle (AAB) with a protected release key and complete Google Play's current requirements. If the account owner is under 18, a parent/guardian must manage the Play Console account.
