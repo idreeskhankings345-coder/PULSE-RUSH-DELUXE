@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090b19">
+<title>PULSE RUSH — Deluxe</title>
+<style>
+:root{--bg:#090b19;--panel:#111831;--cyan:#41f4ff;--pink:#ff4fd8;--gold:#ffd45c;--muted:#9eafd0}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:white;font-family:Inter,system-ui,Arial,sans-serif;touch-action:none}
+#stage{position:fixed;inset:0}canvas{width:100%;height:100%;display:block}
+#top{position:fixed;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;font-weight:900;letter-spacing:2px;text-shadow:0 0 12px #00dfff}
+#top .stats{font-size:13px;letter-spacing:1px;color:#fff;text-align:right}
+#top button{pointer-events:auto}#soundToggle{font-size:11px;padding:7px 10px;margin-left:10px;letter-spacing:0}
+button{border:1px solid #3b6c91;background:linear-gradient(135deg,#15294b,#24143f);color:white;border-radius:12px;padding:11px 16px;font-weight:800;letter-spacing:.5px;cursor:pointer;box-shadow:0 0 15px #1b9cb533}
+button:active{transform:scale(.97)}button.primary{background:linear-gradient(100deg,#00bdd8,#9d35d8);border:0}button.gold{background:linear-gradient(100deg,#a76b12,#edc64d);color:#201500;border:0}
+.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(130deg,#070b1deF,#100923eF);padding:16px;overflow:auto}
+.hidden{display:none!important}.panel{width:min(920px,96vw);max-height:94vh;overflow:auto;background:linear-gradient(145deg,#131e3bF5,#160e2df5);border:1px solid #41658c;border-radius:22px;padding:clamp(18px,3vw,30px);box-shadow:0 0 50px #00d9ff1c,inset 0 0 35px #b43fff0d}
+.brand{font-size:clamp(32px,7vw,64px);line-height:.95;font-weight:1000;letter-spacing:3px;background:linear-gradient(90deg,#fff,#50f4ff 48%,#ff5ad8);color:transparent;background-clip:text;text-shadow:0 0 28px #1cdcff2b}
+.homePanel{text-align:center;width:min(760px,96vw)}.gameLogo{width:clamp(82px,14vw,132px);height:clamp(82px,14vw,132px);margin:0 auto 12px;filter:drop-shadow(0 0 20px #29eaff88)}.homePanel .tag{margin:10px 0 16px}.startBtn{display:block;width:min(360px,90%);margin:18px auto 20px;padding:17px 24px;font-size:clamp(18px,3vw,25px);letter-spacing:3px;border-radius:16px}.menuOptions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}.menuOptions button{min-height:72px;font-size:13px}.menuOptions button span{display:block;font-size:22px;margin-bottom:5px}.homeIntro{max-width:570px;margin:0 auto;color:#aab9d8;font-size:14px;line-height:1.55}
+@media(max-width:600px){.menuOptions{grid-template-columns:repeat(2,minmax(0,1fr))}.homePanel{padding:18px 14px}.homeIntro{font-size:12px}}
+.tag{color:var(--muted);letter-spacing:3px;font-size:12px;font-weight:800;margin:12px 0 22px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.tile{background:#0c1530;border:1px solid #2c4d73;border-radius:15px;padding:15px;text-align:left;min-height:100px}
+.tile h3{margin:0 0 7px;font-size:16px}.tile p{margin:0;color:#aab9d8;font-size:12px;line-height:1.5}
+h2{margin:0 0 10px;font-size:24px}h3{margin:0 0 10px}.muted{color:var(--muted)}.goldtxt{color:var(--gold)}.cyantxt{color:var(--cyan)}
+.level{display:flex;justify-content:space-between;align-items:center;gap:8px}.level button{flex:1;text-align:left}.level small{display:block;color:#a9b9d9;font-weight:500;margin-top:4px}
+.badge{font-size:10px;border-radius:20px;padding:4px 8px;background:#26375a;color:#d9e7ff}
+#gameHud{position:fixed;top:12px;left:12px;right:12px;display:none;pointer-events:none;align-items:center;gap:10px}
+#gameHud button{pointer-events:auto;padding:8px 12px}
+#progressWrap{height:8px;background:#1a2545;border-radius:20px;overflow:hidden;flex:1;border:1px solid #4b6a92}
+#progress{height:100%;width:0;background:linear-gradient(90deg,#00eaff,#ff4fd8)}
+#hudText{font-size:12px;font-weight:900;min-width:105px;text-align:right}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#101d38;border:1px solid #46dff0;padding:10px 18px;border-radius:30px;display:none;font-weight:800;z-index:8}
+#mobileJump{position:fixed;right:20px;bottom:20px;width:90px;height:90px;border-radius:50%;display:none;background:#00cde7aa;border:2px solid #a8faff;font-size:13px}
+.item{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:9px 0;padding:12px;background:#0d1731;border:1px solid #2a4167;border-radius:13px}
+.item button{white-space:nowrap}.swatch{width:34px;height:34px;border-radius:10px;border:2px solid #fff5}
+.footer{font-size:11px;color:#8296bd;line-height:1.5;margin-top:18px}
+@media(max-width:600px){#top{font-size:12px}#gameHud{top:8px}#mobileJump{display:block}.panel{padding:18px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c"></canvas></div>
+<div id="top"><div>PULSE <span style="color:#46efff">RUSH</span> <span class="badge">DELUXE</span></div><div class="stats"><span id="topCoins">◆ 0</span> &nbsp; <span id="topGems">✦ 0</span> <button id="soundToggle" aria-label="Toggle game sound">🔊 SOUND ON</button></div></div>
+<div id="gameHud"><button id="pauseBtn">Ⅱ</button><div id="progressWrap"><div id="progress"></div></div><div id="hudText">0%</div></div>
+<div id="howToPlay" style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);font-size:12px;font-weight:800;letter-spacing:.5px;color:#d8faff;text-shadow:0 0 10px #00dfff;pointer-events:none;display:none;text-align:center">TAP TO JUMP · AVOID SPIKES & BLOCKS · ENTER THE FINISH GATE</div><button id="mobileJump">JUMP</button>
+<div id="toast"></div>
+
+<div class="overlay" id="home"><div class="panel homePanel">
+ <svg class="gameLogo" viewBox="0 0 120 120" role="img" aria-label="Pulse Rush original neon cube logo">
+  <defs><linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#48f5ff"/><stop offset=".55" stop-color="#8a5cff"/><stop offset="1" stop-color="#ff55ce"/></linearGradient></defs>
+  <path d="M24 18h72l10 10v64l-10 10H24L14 92V28z" fill="#111b3b" stroke="url(#logoGrad)" stroke-width="5"/>
+  <path d="M34 30h52l8 8v44l-8 8H34l-8-8V38z" fill="url(#logoGrad)" stroke="#e9ffff" stroke-width="3"/>
+  <path d="M43 48h10v12H43zM67 48h10v12H67z" fill="#10152d"/><path d="M43 70q17 15 34 0" fill="none" stroke="#10152d" stroke-width="5" stroke-linecap="round"/>
+  <path d="M8 60h12M100 60h12M60 5v10M60 105v10" stroke="#50efff" stroke-width="4" stroke-linecap="round"/>
+ </svg>
+ <div class="brand">PULSE RUSH</div><div class="tag">DELUXE EDITION · RHYTHM PLATFORMER</div>
+ <p class="homeIntro">Jump to the beat, dodge neon obstacles, collect coins and gems, and conquer 50 stages from Easy to Extreme.</p>
+ <button class="primary startBtn" id="levelsBtn">▶ START GAME</button>
+ <div class="tag">MAIN MENU</div>
+ <div class="menuOptions">
+  <button id="shopBtn"><span>◆</span>ITEM SHOP</button>
+  <button id="skillsBtn"><span>✦</span>SKILL LAB</button>
+  <button id="statsBtn"><span>▣</span>PROFILE</button>
+  <button id="levelsBtn2"><span>☷</span>LEVEL SELECT</button>
+ </div>
+ <div class="footer">Original neon-cube game design. Progress is saved on this device.</div>
+</div></div>
+
+<div class="overlay hidden" id="levels"><div class="panel">
+ <div class="row" style="justify-content:space-between"><div><h2>SELECT A LEVEL</h2><div class="muted">Tap an unlocked stage. Jump over hazards, collect rewards, and enter the glowing FINISH gate to clear it. Every new stage gets tougher.</div></div><button data-home>← MENU</button></div>
+ <div id="levelList"></div>
+</div></div>
+
+<div class="overlay hidden" id="shop"><div class="panel">
+ <div class="row" style="justify-content:space-between"><div><h2>ITEM SHOP</h2><div class="muted">Customize your runner with earned rewards.</div></div><button data-home>← MENU</button></div>
+ <div class="row"><span class="goldtxt">◆ <b id="shopCoins">0</b> coins</span><span class="cyantxt">✦ <b id="shopGems">0</b> gems</span></div>
+ <h3 style="margin-top:20px">CUBE SKINS</h3><div id="skinList"></div>
+ <h3 style="margin-top:20px">TRAIL EFFECTS</h3><div id="trailList"></div>
+</div></div>
+
+<div class="overlay hidden" id="skills"><div class="panel">
+ <div class="row" style="justify-content:space-between"><div><h2>SKILL LAB</h2><div class="muted">Upgrade your run abilities. One equipped skill at a time.</div></div><button data-home>← MENU</button></div>
+ <div id="skillList"></div>
+ <p class="footer">Skills are gameplay assists for this original game. Some stages disable assists for a pure challenge.</p>
+</div></div>
+
+<div class="overlay hidden" id="profile"><div class="panel">
+ <div class="row" style="justify-content:space-between"><h2>PLAYER PROFILE</h2><button data-home>← MENU</button></div>
+ <div class="grid" id="profileStats"></div><h3>ACHIEVEMENTS</h3><div id="achievements"></div>
+</div></div>
+
+<div class="overlay hidden" id="pause"><div class="panel" style="max-width:420px;text-align:center">
+ <h2>PAUSED</h2><p class="muted">Take a breath. Your run is waiting.</p>
+ <div class="row" style="justify-content:center"><button class="primary" id="resumeBtn">RESUME</button><button id="restartBtn">RESTART</button><button data-home>QUIT</button></div>
+</div></div>
+
+<div class="overlay hidden" id="result"><div class="panel" style="max-width:480px;text-align:center">
+ <h2 id="resultTitle">LEVEL COMPLETE!</h2><div class="brand" style="font-size:42px" id="resultPercent">100%</div>
+ <p id="resultRewards" class="muted"></p><div class="row" style="justify-content:center"><button class="primary" id="nextBtn">NEXT LEVEL</button><button id="retryBtn">RETRY</button><button data-home>MENU</button></div>
+</div></div>
+
+<script>
+(()=> {
+
+// Original synthesized audio: no external music or copyrighted sound files.
+let audioCtx=null, masterGain=null, musicTimer=null, musicStep=0;
+let soundEnabled=localStorage.getItem('pulseRushSound')!=='off';
+function updateSoundButton(){const b=document.getElementById('soundToggle');if(b){b.textContent=soundEnabled?'🔊 SOUND ON':'🔇 SOUND OFF';b.setAttribute('aria-pressed',String(soundEnabled));}}
+function initAudio(){
+ if(!soundEnabled)return false;
+ try{
+  if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;audioCtx=new AC();masterGain=audioCtx.createGain();masterGain.gain.value=.82;masterGain.connect(audioCtx.destination);}
+  return true;
+ }catch(e){return false}
+}
+function tone(freq,duration=.12,wave='sine',volume=.12,delay=0){
+ if(!initAudio())return;
+ const t=audioCtx.currentTime+delay,o=audioCtx.createOscillator(),g=audioCtx.createGain();
+ o.type=wave;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.001,volume),t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ o.connect(g);g.connect(masterGain);o.start(t);o.stop(t+duration+.03);
+}
+async function sfx(kind){if(!soundEnabled||!initAudio())return;try{if(audioCtx.state==='suspended')await audioCtx.resume();}catch(e){return;}if(audioCtx.state!=='running')return;
+ if(kind==='jump'){tone(420,.10,'square',.075);tone(640,.13,'sine',.07,.045)}
+ else if(kind==='land'){tone(145,.075,'triangle',.045)}
+ else if(kind==='coin'){tone(880,.08,'sine',.09);tone(1320,.12,'sine',.07,.065)}
+ else if(kind==='gem'){tone(660,.12,'triangle',.09);tone(990,.16,'sine',.08,.09);tone(1320,.18,'sine',.06,.18)}
+ else if(kind==='hit'){tone(180,.2,'sawtooth',.08);tone(90,.24,'triangle',.07,.08)}
+ else if(kind==='finish'){tone(520,.18,'sine',.08);tone(780,.2,'sine',.08,.12);tone(1040,.3,'sine',.07,.25)}
+ else if(kind==='win'){[523,659,784,1047].forEach((f,i)=>tone(f,.28,'triangle',.075,i*.13))}
+}
+function musicTick(){if(!soundEnabled||!initAudio())return;
+ const notes=[261.63,329.63,392,329.63,293.66,349.23,440,349.23];
+ const n=musicStep++%notes.length;tone(notes[n],.27,'sine',.065);if(n%2===0)tone(notes[n]/2,.30,'triangle',.045);
+ if(n%4===0)tone(110,.12,'sine',.055);
+}
+async function startMusic(){if(!soundEnabled||!initAudio())return;try{if(audioCtx.state==='suspended')await audioCtx.resume();}catch(e){return;}if(audioCtx.state!=='running'||musicTimer!==null)return;musicStep=0;musicTick();musicTimer=setInterval(musicTick,310)}
+function stopMusic(){if(musicTimer!==null){clearInterval(musicTimer);musicTimer=null}}
+function toggleSound(){soundEnabled=!soundEnabled;localStorage.setItem('pulseRushSound',soundEnabled?'on':'off');updateSoundButton();if(soundEnabled){initAudio();if(scene==='game'||scene==='finishing')startMusic();else sfx('coin')}else stopMusic();}
+
+const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+let W=innerWidth,H=innerHeight,DPR=Math.min(devicePixelRatio||1,2);
+function resize(){W=innerWidth;H=innerHeight;DPR=Math.min(devicePixelRatio||1,2);canvas.width=W*DPR;canvas.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}
+addEventListener('resize',resize);resize();
+const $=id=>document.getElementById(id);
+const defaultSave={coins:0,gems:0,unlocked:0,completed:[],best:{},skins:['cyan'],trails:['spark'],skin:'cyan',trail:'spark',skills:[],equipped:'none',runs:0,deaths:0,totalCoins:0,totalGems:0};
+let save;try{save={...defaultSave,...JSON.parse(localStorage.getItem('pulseRushSave')||'{}')}}catch{save={...defaultSave}}
+function persist(){localStorage.setItem('pulseRushSave',JSON.stringify(save));refreshTop()}
+function refreshTop(){$('topCoins').textContent='◆ '+save.coins;$('topGems').textContent='✦ '+save.gems}
+refreshTop();
+const difficultyFor=i=>i<3?'EASY':i<8?'NORMAL':i<15?'HARD':i<23?'HARDER':i<32?'INSANE':i<42?'DEMON':'EXTREME';
+const difficulties=Array.from({length:50},(_,i)=>difficultyFor(i));
+const names=['First Pulse','Soft Landing','Blue Circuit','Neon Steps','Voltage Rush','Laser Garden','Gravity Shift','Pulse Reactor','Night Runner','Crystal Storm','Overdrive','Final Frequency'];
+const palettes=[['#35f1ff','#142a62'],['#71ffb5','#123e45'],['#ffcf5a','#44234d'],['#ff6bd6','#35174f'],['#ff6c5c','#431e43'],['#a7ff4f','#1b3e48'],['#a78bff','#24205a'],['#ff4f9b','#48163f'],['#48aaff','#112d58'],['#ffbd59','#49241e'],['#e57aff','#2b174a'],['#ffffff','#152443']];
+const patterns=[
+[["s",7],["s",13],["b",19],["s",26],["s",29],["c",35],["s",42],["b",49],["s",57]],
+[["s",6],["b",13],["s",20],["s",23],["c",31],["b",39],["s",46],["s",50],["b",58]],
+[["s",6],["s",9],["b",16],["s",24],["c",30],["s",36],["b",43],["s",51],["s",54],["b",61]],
+[["b",7],["s",14],["s",17],["c",24],["b",31],["s",38],["s",41],["b",48],["s",56],["c",62]],
+[["s",5],["s",8],["b",15],["s",22],["b",28],["c",35],["s",42],["s",45],["b",52],["s",60],["b",67]],
+[["s",5],["b",11],["s",18],["s",21],["b",28],["c",34],["s",40],["b",47],["s",54],["s",57],["b",64],["c",70]],
+[["s",5],["s",8],["b",14],["b",18],["c",25],["s",32],["b",38],["s",45],["s",48],["b",55],["s",63],["b",69]],
+[["b",5],["s",12],["s",15],["b",22],["c",28],["s",34],["s",37],["b",44],["b",48],["s",55],["c",62],["s",68],["b",74]],
+[["s",4],["s",7],["b",13],["s",19],["b",24],["s",30],["c",36],["s",42],["s",45],["b",51],["s",58],["b",64],["s",70],["c",76]],
+[["s",4],["b",10],["s",16],["s",19],["b",25],["s",31],["b",36],["c",42],["s",48],["s",51],["b",57],["s",63],["b",68],["s",74],["c",80]],
+[["s",4],["s",7],["b",12],["b",16],["s",22],["c",28],["s",34],["b",39],["s",45],["s",48],["b",54],["c",60],["s",66],["b",72],["s",78],["b",84]],
+[["b",4],["s",9],["s",12],["b",18],["s",24],["c",30],["b",36],["s",42],["s",45],["b",51],["c",57],["s",63],["b",69],["s",75],["s",78],["b",84],["c",90]]
+];
+const extraNames=['Static Shock','Prism Path','Frostbite','Turbo Tunnel','Redline','Mirror Maze','Skybreaker','Core Meltdown','Phantom Run','Vortex','Quantum Leap','Blackout','Shatterpoint','Afterburn','Gravity Well','Pulse Cannon','Stormfront','Rift Runner','Starfall','Nightmare Circuit','Ion Storm','Chaos Engine','Zero Gravity','Dark Matter','Overclocked','Nova Crash','Eclipse','Singularity','Final Trial','Abyss Walker','Inferno Drive','Void Sprint','Hypernova','Doom Circuit','Last Horizon','Omega Rush','Uncharted','Impossible Path'];
+const levels=Array.from({length:50},(_,i)=>{
+ const length=100+i*7;
+ let objects=patterns[i]||[];
+ if(i>=12){
+  objects=[];const density=Math.min(0.82,0.34+(i-12)*0.012);let pos=4,step=Math.max(2.7,7.2-(i-12)*0.085),n=0;
+  while(pos<length-5){const r=((i+3)*17+n*29)%100/100;let type=r<density?'s':r<density+0.22?'b':r<density+0.31?'c':'s';
+   objects.push([type,Math.round(pos)]);
+   if(i>=18&&n%5===3)objects.push(['s',Math.round(pos+1.15)]);
+   if(i>=25&&n%6===2)objects.push(['b',Math.round(pos+2.2)]);
+   if(i>=33&&n%4===1)objects.push(['s',Math.round(pos+2.0)]);
+   pos+=step+(((i+n)%3)*0.55);n++;
+  }
+ }
+ return {id:i,name:names[i]||extraNames[(i-12)%extraNames.length],diff:difficulties[i],length,objects};
+});
+const skinData=[
+{id:'cyan',name:'Ion Blue',price:0,currency:'coin',color:'#38efff',desc:'The original pulse cube'},
+{id:'magenta',name:'Hyper Pink',price:120,currency:'coin',color:'#ff4fd8',desc:'Bright and electric'},
+{id:'lime',name:'Toxic Lime',price:180,currency:'coin',color:'#aaff43',desc:'A sharp neon look'},
+{id:'gold',name:'Solar Gold',price:8,currency:'gem',color:'#ffd45c',desc:'A rare golden finish'},
+{id:'violet',name:'Void Violet',price:15,currency:'gem',color:'#a78bff',desc:'A mysterious glow'}
+];
+const trailData=[
+{id:'spark',name:'Spark Trail',price:0,currency:'coin',color:'#52f6ff'},
+{id:'rose',name:'Rose Comet',price:90,currency:'coin',color:'#ff4fd8'},
+{id:'ember',name:'Solar Ember',price:140,currency:'coin',color:'#ff9c40'},
+{id:'prism',name:'Prism Dust',price:10,currency:'gem',color:'#b18cff'}
+];
+const skillData=[
+{id:'shield',name:'One-hit Shield',desc:'Blocks one collision per run.',price:8,currency:'gem'},
+{id:'magnet',name:'Coin Magnet',desc:'Pulls nearby coins toward you.',price:220,currency:'coin'},
+{id:'boost',name:'Jump Boost',desc:'A little extra jump height.',price:180,currency:'coin'},
+{id:'practice',name:'Practice Beacon',desc:'Practice checkpoints are available in every stage.',price:0,currency:'coin'}
+];
+let scene='home',levelIndex=0,practice=false,world=[],player={},cameraX=0,runTime=0,runCoins=0,runGems=0,shieldUsed=false,checkpointX=0,particles=[],toastTimer=0;
+const groundY=()=>H*.78, unit=()=>Math.max(28,Math.min(54,W/16));
+function show(id){document.querySelectorAll('.overlay').forEach(e=>e.classList.add('hidden'));$(id).classList.remove('hidden')}
+function hidePanels(){document.querySelectorAll('.overlay').forEach(e=>e.classList.add('hidden'))}
+document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>{scene='home';$('gameHud').style.display='none';$('mobileJump').style.display='none';$('howToPlay').style.display='none';show('home');persist()});
+$('levelsBtn').onclick=()=>{renderLevels();show('levels')};$('levelsBtn2').onclick=()=>{renderLevels();show('levels')};
+$('shopBtn').onclick=()=>{renderShop();show('shop')};
+$('skillsBtn').onclick=()=>{renderSkills();show('skills')};
+$('statsBtn').onclick=()=>{renderProfile();show('profile')};
+function renderLevels(){
+ const groups=['EASY','NORMAL','HARD','HARDER','INSANE','DEMON','EXTREME'];let html='';
+ for(const d of groups){const arr=levels.filter(l=>l.diff===d);html+=`<h3 style="margin:20px 0 8px;color:${d==='EASY'?'#7dffb3':d==='EXTREME'?'#ff4b6e':d==='DEMON'?'#ff8a3d':'#57eaff'}">${d}</h3>`;
+ for(const l of arr){let done=save.completed.includes(l.id),locked=l.id>save.unlocked;html+=`<div class="level" style="margin:7px 0"><button ${locked?'disabled':''} data-level="${l.id}" style="${locked?'opacity:.4':''}">${locked?'🔒':done?'✓':'▶'} ${String(l.id+1).padStart(2,'0')} · ${l.name}<small>${l.diff} · ${l.length} seconds approx · Best ${save.best[l.id]||0}%</small></button><span class="badge">${done?'CLEARED':locked?'LOCKED':l.diff}</span></div>`}
+ }
+ $('levelList').innerHTML=html;
+ document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>startLevel(+b.dataset.level,false));
+}
+function renderShop(){
+ $('shopCoins').textContent=save.coins;$('shopGems').textContent=save.gems;
+ const make=(items,owned,active,type)=>items.map(it=>{let has=owned.includes(it.id),on=active===it.id;return `<div class="item"><div class="row"><div class="swatch" style="background:${it.color};box-shadow:0 0 15px ${it.color}"></div><div><b>${it.name}</b><div class="muted" style="font-size:11px">${it.desc||'Custom effect'}</div></div></div><button ${on?'disabled':''} data-buy="${type}:${it.id}">${on?'EQUIPPED':has?'EQUIP':it.price+' '+(it.currency==='gem'?'GEMS':'COINS')}</button></div>`}).join('');
+ $('skinList').innerHTML=make(skinData,save.skins,save.skin,'skin');$('trailList').innerHTML=make(trailData,save.trails,save.trail,'trail');
+ document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{let [type,id]=b.dataset.buy.split(':');let arr=type==='skin'?skinData:trailData,it=arr.find(x=>x.id===id),owned=type==='skin'?save.skins:save.trails;if(!owned.includes(id)){if(save[it.currency+'s']<it.price){toast('Not enough '+it.currency+'s');return}save[it.currency+'s']-=it.price;owned.push(id)}save[type]=id;persist();renderShop()});
+}
+function renderSkills(){
+ $('skillList').innerHTML=skillData.map(s=>{let owned=save.skills.includes(s.id),active=save.equipped===s.id;return `<div class="item"><div><b>${s.name}</b><div class="muted" style="font-size:12px">${s.desc}</div></div><button data-skill="${s.id}" ${active?'disabled':''}>${active?'EQUIPPED':owned?'EQUIP':s.price===0?'FREE':s.price+' '+(s.currency==='gem'?'GEMS':'COINS')}</button></div>`}).join('');
+ document.querySelectorAll('[data-skill]').forEach(b=>b.onclick=()=>{let s=skillData.find(x=>x.id===b.dataset.skill);if(!save.skills.includes(s.id)){if(save[s.currency+'s']<s.price){toast('Not enough currency');return}save[s.currency+'s']-=s.price;save.skills.push(s.id)}save.equipped=s.id;persist();renderSkills()});
+}
+function renderProfile(){
+ $('profileStats').innerHTML=[['Stages cleared',save.completed.length+'/50'],['Total runs',save.runs],['Total attempts lost',save.deaths],['Coins collected',save.totalCoins],['Gems collected',save.totalGems],['Current unlock',levels[save.unlocked]?.name||'All clear']].map(a=>`<div class="tile"><p>${a[0]}</p><h2>${a[1]}</h2></div>`).join('');
+ const ach=[['First Finish',save.completed.length>=1],['Coin Collector',save.totalCoins>=100],['Gem Finder',save.totalGems>=10],['Stage Explorer',save.completed.length>=6],['Pulse Master',save.completed.length>=50]];
+ $('achievements').innerHTML=ach.map(a=>`<div class="item"><b>${a[0]}</b><span class="badge">${a[1]?'UNLOCKED':'LOCKED'}</span></div>`).join('');
+}
+function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';toastTimer=1.7}
+function makeWorld(i){
+ const l=levels[i],u=unit(),gy=groundY(),objects=[];
+ // Each authored stage is assembled from hand-tuned pattern entries; gaps are inserted in harder stages.
+ for(const [type,pos] of l.objects){
+  let x=pos*u*1.65+W*.9;
+  if(type==='s')objects.push({type:'spike',x,w:u*.72,h:u*.78});
+  if(type==='b')objects.push({type:'block',x,w:u*.82,h:u*.82});
+  if(type==='c')objects.push({type:'coin',x,w:u*.36,h:u*.36,taken:false});
+ }
+ // Reward trails and occasional gem pickups, placed above the ground path.
+ for(let k=0;k<l.length/9;k++){let x=(k*9+5)*u*1.65+W*.9;objects.push({type:k%4===3?'gem':'coin',x,w:u*.34,h:u*.34,taken:false,y:gy-(k%3===0?u*1.9:u*1.35)})}
+ // Expert stages add a few double-spike patterns.
+ if(i>=6){for(let k=0;k<l.length/Math.max(8,16-i*.12);k++){let x=(k*Math.max(8,16-i*.12)+11)*u*1.65+W*.9;objects.push({type:'spike',x,w:u*.72,h:u*.78})}}
+ return objects.sort((a,b)=>a.x-b.x);
+}
+function startLevel(i,pr=false){
+ if(soundEnabled){initAudio();startMusic()}
+ levelIndex=i;practice=pr;scene='game';hidePanels();$('gameHud').style.display='flex';$('mobileJump').style.display='block';$('howToPlay').style.display='block';
+ world=makeWorld(i);cameraX=0;runTime=0;runCoins=0;runGems=0;shieldUsed=false;checkpointX=0;particles=[];
+ const u=unit(),gy=groundY();player={x:W*.22,y:gy-u*.78,w:u*.72,h:u*.72,vy:0,grounded:true,alive:true,rot:0,finishAnim:0,finishTargetX:W*.22+u*.675};
+ save.runs++;persist();$('progress').style.width='0%';$('hudText').textContent='0%';
+}
+function jump(){if(scene!=='game'||!player.alive)return;if(player.grounded){sfx('jump');player.vy=-(save.equipped==='boost'?H*.78:H*.68);player.grounded=false;emit(player.x+player.w/2,player.y+player.h,'#68f7ff',7)}}
+function hitbox(o){let gy=groundY();if(o.type==='coin'||o.type==='gem'){let oy=o.y??gy-unit()*1.35;return {x:o.x-cameraX,y:oy,w:o.w,h:o.h}}return {x:o.x-cameraX,y:gy-o.h,w:o.w,h:o.h}}
+function collide(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+function emit(x,y,color,n=5){for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-.5)*220,vy:(Math.random()-.5)*220,life:.5+Math.random()*.4,color})}
+function fail(){
+ if(save.equipped==='shield'&&!shieldUsed){shieldUsed=true;player.vy=-H*.46;player.x-=10;toast('SHIELD SAVED YOU!');return}
+ if(practice){cameraX=Math.max(0,checkpointX);player.y=groundY()-unit()*.78;player.vy=0;player.grounded=true;toast('CHECKPOINT RESTORED');return}
+ sfx('hit');player.alive=false;scene='dead';save.deaths++;persist();setTimeout(()=>showResult(false),650)
+}
+function showResult(won){
+ $('gameHud').style.display='none';$('mobileJump').style.display='none';$('howToPlay').style.display='none';scene='result';
+ if(won){
+  sfx('win');
+  const id=levelIndex;if(!save.completed.includes(id))save.completed.push(id);save.unlocked=Math.max(save.unlocked,Math.min(49,id+1));
+  let rewardCoins=8+Math.floor(id*1.8)+runCoins, rewardGems=runGems+(id%3===2?1:0);
+  save.coins+=rewardCoins;save.gems+=rewardGems;save.totalCoins+=rewardCoins;save.totalGems+=rewardGems;
+  $('resultTitle').textContent='LEVEL COMPLETE!';$('resultPercent').textContent='100%';$('resultRewards').innerHTML=`You earned <b class="goldtxt">◆ ${rewardCoins} coins</b> and <b class="cyantxt">✦ ${rewardGems} gems</b>.`;
+  $('nextBtn').style.display=levelIndex<49?'inline-block':'none';
+ }else{
+  $('resultTitle').textContent='RUN OVER';$('resultPercent').textContent=Math.floor(Math.min(99,cameraX/(levels[levelIndex].length*unit()*1.65+W)*100))+'%';
+  $('resultRewards').textContent=`You collected ${runCoins} coins and ${runGems} gems. Try again and learn the pattern.`;$('nextBtn').style.display='none';
+ }
+ persist();$('nextBtn').onclick=()=>startLevel(Math.min(49,levelIndex+1));$('retryBtn').onclick=()=>startLevel(levelIndex,practice);show('result');
+}
+function drawBackground(t){
+ const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#0a1230');g.addColorStop(.55,'#151039');g.addColorStop(1,'#080b19');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.save();ctx.globalAlpha=.25;for(let i=0;i<55;i++){let x=((i*173-t*12)%(W+100)+W+100)%(W+100),y=(i*97)%H;ctx.fillStyle=i%3?'#49dff7':'#ff6bd8';ctx.fillRect(x,y,2,2)}ctx.restore();
+ let gy=groundY();ctx.fillStyle='#111d3b';ctx.fillRect(0,gy,W,H-gy);
+ ctx.strokeStyle='#234d75';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke();
+ ctx.strokeStyle='#1a3d61';ctx.lineWidth=1;let shift=(t*100)%55;for(let x=-shift;x<W;x+=55){ctx.beginPath();ctx.moveTo(x,gy);ctx.lineTo(x+30,H);ctx.stroke()}
+}
+function drawCube(x,y,s,rot,color){
+ ctx.save();ctx.translate(x+s/2,y+s/2);ctx.rotate(rot);ctx.shadowBlur=22;ctx.shadowColor=color;ctx.fillStyle=color;ctx.fillRect(-s/2,-s/2,s,s);ctx.shadowBlur=0;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(-s/2,-s/2,s,s);ctx.fillStyle='#10142b';ctx.fillRect(-s*.23,-s*.15,s*.13,s*.16);ctx.fillRect(s*.1,-s*.15,s*.13,s*.16);ctx.strokeStyle='#10142b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-s*.2,s*.18);ctx.lineTo(s*.2,s*.18);ctx.stroke();ctx.restore();
+}
+function drawObject(o){
+ const b=hitbox(o),u=unit();if(b.x<-u||b.x>W+u)return;
+ if(o.type==='spike'){ctx.save();ctx.shadowBlur=18;ctx.shadowColor='#ff4c91';ctx.fillStyle='#ff4c91';ctx.beginPath();ctx.moveTo(b.x,b.y+b.h);ctx.lineTo(b.x+b.w/2,b.y);ctx.lineTo(b.x+b.w,b.y+b.h);ctx.closePath();ctx.fill();ctx.strokeStyle='#ffd6ef';ctx.stroke();ctx.restore()}
+ else if(o.type==='block'){ctx.save();ctx.shadowBlur=18;ctx.shadowColor='#a34cff';let gr=ctx.createLinearGradient(b.x,b.y,b.x+b.w,b.y+b.h);gr.addColorStop(0,'#a849ff');gr.addColorStop(1,'#293fba');ctx.fillStyle=gr;ctx.fillRect(b.x,b.y,b.w,b.h);ctx.strokeStyle='#e6c9ff';ctx.strokeRect(b.x,b.y,b.w,b.h);ctx.restore()}
+ else if(!o.taken){let c=o.type==='gem'?'#4fffe0':'#ffd45c';ctx.save();ctx.translate(b.x+b.w/2,b.y+b.h/2);ctx.rotate(Math.PI/4);ctx.shadowBlur=18;ctx.shadowColor=c;ctx.fillStyle=c;ctx.fillRect(-b.w/2,-b.h/2,b.w,b.h);ctx.strokeStyle='#fff';ctx.strokeRect(-b.w/2,-b.h/2,b.w,b.h);ctx.restore()}
+}
+function drawFinishDoor(x,gy,u){
+ if(x<-u*2||x>W+u*2)return;
+ const w=u*1.35,h=u*2.25,y=gy-h;
+ ctx.save();ctx.shadowBlur=28;ctx.shadowColor='#50f6ff';ctx.strokeStyle='#50f6ff';ctx.lineWidth=Math.max(4,u*.1);
+ ctx.beginPath();ctx.moveTo(x,y+h);ctx.lineTo(x,y+u*.62);ctx.quadraticCurveTo(x,y,x+w*.5,y);ctx.quadraticCurveTo(x+w,y,x+w,y+u*.62);ctx.lineTo(x+w,y+h);ctx.stroke();
+ const pulse=.25+.18*Math.sin(performance.now()/130);ctx.fillStyle=`rgba(65,244,255,${pulse})`;ctx.fillRect(x+u*.16,y+u*.38,w-u*.32,h-u*.4);
+ ctx.fillStyle='#fff';ctx.font=`900 ${Math.max(11,u*.28)}px system-ui`;ctx.textAlign='center';ctx.fillText('FINISH',x+w/2,y-u*.18);ctx.restore();
+}
+function frame(t){
+ requestAnimationFrame(frame);let dt=Math.min(.035,(t-(frame.last||t))/1000);frame.last=t;
+ if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.display='none'}
+ drawBackground(t/1000);
+ if(scene==='game'||scene==='dead'||scene==='finishing'){
+  let gy=groundY(),u=unit(),speed=u*(7.8+levelIndex*.055);
+  if((scene==='game'||scene==='finishing')&&player.alive){
+   if(scene==='game'){runTime+=dt;cameraX+=speed*dt;}
+   if(scene==='finishing'){player.finishAnim+=dt;player.x+=Math.min(1,dt*3.4)*Math.max(0,player.finishTargetX-player.x);player.w=Math.max(2,player.w-dt*12);if(player.finishAnim>1.05){showResult(true);return}}
+   player.vy+=H*2.8*dt;player.y+=player.vy*dt;
+   if(player.y+player.h>=gy){if(!player.grounded&&player.vy>H*.25)sfx('land');player.y=gy-player.h;player.vy=0;player.grounded=true}
+   player.rot=player.grounded?Math.round(player.rot/(Math.PI/2))*Math.PI/2:player.rot+dt*5;
+   if(save.equipped==='practice'&&cameraX-checkpointX>W*5)checkpointX=cameraX;
+   for(const o of world){if(o.taken)continue;let b=hitbox(o);
+    if(o.type==='coin'||o.type==='gem'){
+     if(save.equipped==='magnet'&&Math.abs(b.x-(W*.22))<u*2)b.x=W*.22;
+     let p={x:player.x,y:player.y,w:player.w,h:player.h};if(collide(p,b)){o.taken=true;if(o.type==='coin'){runCoins++;sfx('coin');emit(b.x,b.y,'#ffd45c',9)}else{runGems++;sfx('gem');emit(b.x,b.y,'#4fffe0',12)}}
+    }else{let p={x:player.x+5,y:player.y+5,w:player.w-10,h:player.h-10};let danger=o.type==='spike'?{x:b.x+b.w*.23,y:b.y+b.h*.35,w:b.w*.54,h:b.h*.65}:b;if(collide(p,danger)){fail();break}}
+   }
+   let total=levels[levelIndex].length*u*1.65+W*.9,percent=Math.min(100,Math.floor(cameraX/total*100));$('progress').style.width=percent+'%';$('hudText').textContent=percent+'%';
+   if(cameraX>=total&&!player.finishAnim){player.finishAnim=0.001;scene='finishing';sfx('finish');toast('FINISH GATE!');}
+  }
+  for(const o of world)drawObject(o);
+  drawFinishDoor(levels[levelIndex].length*unit()*1.65+W*.9+W*.22-cameraX,groundY(),unit());
+  // trail particles
+  if((scene==='game'||scene==='finishing')&&player){let color=trailData.find(x=>x.id===save.trail)?.color||'#52f6ff';emit(player.x+2,player.y+player.h/2,color,1)}
+  for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=250*dt;if(p.life<=0){particles.splice(i,1);continue}ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,4,4)}ctx.globalAlpha=1;
+  if(player)drawCube(player.x,player.y,player.w,player.rot,skinData.find(x=>x.id===save.skin)?.color||'#38efff');
+ }
+ if(scene==='home'||scene==='menu'){let s=unit();drawCube(W*.5-s/2,H*.56-s/2+Math.sin(t/450)*12,s,Math.sin(t/900)*.2,'#38efff')}
+}
+requestAnimationFrame(frame);
+function togglePause(){if(scene==='game'){scene='pause';stopMusic();show('pause')}else if(scene==='pause'){scene='game';if(soundEnabled)startMusic();hidePanels()}}
+$('soundToggle').onclick=toggleSound;document.addEventListener('pointerdown',()=>{if(soundEnabled&&audioCtx&&audioCtx.state==='suspended')audioCtx.resume().then(()=>{if(scene==='game'||scene==='finishing')startMusic()}).catch(()=>{});},{passive:true});updateSoundButton();$('pauseBtn').onclick=togglePause;$('resumeBtn').onclick=togglePause;$('restartBtn').onclick=()=>startLevel(levelIndex,practice);
+$('mobileJump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
+canvas.addEventListener('pointerdown',e=>{if(scene==='game')jump()});
+addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){e.preventDefault();jump()}if(e.code==='Escape')togglePause()});
+addEventListener('contextmenu',e=>e.preventDefault());
+renderLevels();renderShop();renderSkills();renderProfile();
+})();
+</script>
+</body></html>

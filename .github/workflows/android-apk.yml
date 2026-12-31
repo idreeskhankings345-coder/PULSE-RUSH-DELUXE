@@ -1,11 +1,8 @@
-name: Build Pro KeyMapper APK
+name: Build PULSE RUSH DELUXE APK
 
 on:
   push:
-    branches: [ main ]
-    paths:
-      - 'ProKeyMapper-Android-Project.zip'
-      - '.github/workflows/android-apk.yml'
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -27,22 +24,17 @@ jobs:
       - name: Install Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Gradle
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Extract Android project
-        run: |
-          unzip -q ProKeyMapper-Android-Project.zip -d extracted
-          test -f extracted/ProKeyMapper/settings.gradle
-
       - name: Build debug APK
-        run: gradle -p extracted/ProKeyMapper assembleDebug --no-daemon
+        run: gradle assembleDebug --no-daemon
 
-      - name: Upload APK
+      - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: Pro-KeyMapper-debug-APK
-          path: extracted/ProKeyMapper/app/build/outputs/apk/debug/app-debug.apk
+          name: PULSE-RUSH-DELUXE-debug-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
